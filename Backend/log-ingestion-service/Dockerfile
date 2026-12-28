@@ -1,27 +1,26 @@
-# Use an official lightweight Java 21 image
-FROM eclipse-temurin:21-jdk-alpine
-
-# Set the working directory inside the container
+# --- BUILD STAGE ---
+# Use a Maven image that already has Java and Maven installed
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copy the Maven wrapper and pom.xml first (for better caching)
-COPY .mvn/ .mvn
-COPY mvnw pom.xml ./
+# Copy only pom.xml first (to cache dependencies)
+COPY pom.xml .
+RUN mvn dependency:go-offline
 
-# Make the Maven wrapper executable
-RUN chmod +x mvnw
-
-# Download dependencies (this layer is cached if pom.xml doesn't change)
-RUN ./mvnw dependency:go-offline
-
-# Copy the rest of the source code
+# Copy the source code and build the jar
 COPY src ./src
+RUN mvn clean package -DskipTests
 
-# Build the application, skipping tests to speed up deployment
-RUN ./mvnw clean package -DskipTests
+# --- RUN STAGE ---
+# Use a lightweight Java image to run the app
+FROM eclipse-temurin:21-jdk-alpine
+WORKDIR /app
 
-# Expose the port the app runs on
+# Copy the built jar from the build stage
+COPY --from=build /app/target/*.jar app.jar
+
+# Expose the port
 EXPOSE 8081
 
 # Run the application
-CMD ["java", "-jar", "target/log-ingestion-service-0.0.1-SNAPSHOT.jar"]
+CMD ["java", "-jar", "app.jar"]
