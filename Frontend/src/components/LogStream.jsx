@@ -2,7 +2,9 @@ import axios from 'axios';
 import { Activity, AlertCircle, CheckCircle, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-const QUERY_SERVICE_URL = 'http://localhost:8083/api/analytics';
+// const QUERY_SERVICE_URL = 'http://localhost:8083/api/analytics';
+const QUERY_SERVICE_URL = 'https://log-query-service.onrender.com/api/analytics';
+
 
 const LEVEL_STYLES = {
   ERROR: { bg: '#7F1D1D', border: '#EF4444', icon: AlertCircle, color: '#FCA5A5' },
