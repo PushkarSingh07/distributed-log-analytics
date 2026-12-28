@@ -23,4 +23,5 @@ COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8081
 
 # Run the application
-CMD ["java", "-jar", "app.jar"]
+# Force IPv4 to prevent "Network unreachable" errors in cloud environments
+CMD ["java", "-Djava.net.preferIPv4Stack=true", "-jar", "app.jar"]
